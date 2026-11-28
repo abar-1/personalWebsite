@@ -25,7 +25,6 @@ export default function Portfolio({ data }) {
         <div>
           <h1>{person.name}</h1>
           <p className="muted">{person.line}</p>
-          {person.seeking && <p className="seeking">{person.seeking}</p>}
         </div>
         <nav className="links" aria-label="Contact and profiles">
           {person.socials.map(([text, href]) => (

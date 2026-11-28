@@ -54,7 +54,6 @@ button { font: inherit; color: inherit; }
 
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; }
 .top .muted { margin-top: 10px; }
-.seeking { margin-top: 6px; font-weight: 600; }
 .avatar { display: block; width: 144px; height: 144px; border-radius: 50%; object-fit: cover; }
 
 .more { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 10px; }

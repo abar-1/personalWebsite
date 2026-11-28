@@ -3,7 +3,6 @@
 export const person = {
   name: "Aneesh Bargaje",
   line: "Computer science and data science at Purdue, minor in finance. Private pilot.",
-  seeking: "Graduating May 2028. Looking for software engineering and data science roles.",
   email: "abargaje@purdue.edu",
   socials: [
     ["GitHub", "https://github.com/abar-1"],
