@@ -50,7 +50,7 @@ export const projects = [
     line: "Matches students with researchers",
     body: "Finds researchers who share your interests. Hybrid search with reranking and filtering ahead of the LLM raised match accuracy by about 20%.",
     stack: "Python, Sentence Transformers, Next.js, Supabase, FastAPI",
-    href: null,
+    href: "https://github.com/abar-1/rFindr",
   },
   {
     title: "Activities Manager",
