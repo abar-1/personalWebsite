@@ -6,6 +6,7 @@ import Icon from "./Icons";
 import Music from "./Music";
 import CopyEmail from "./CopyEmail";
 import ProjectCards from "./ProjectCards";
+import Slicer from "./Slicer";
 import { albums, buildChart } from "@/lib/chart";
 import avatar from "@/app/assets/avatar.jpg";
 
@@ -59,43 +60,39 @@ export default function Portfolio({ data }) {
         </section>
       )}
 
-      {roles.length > 0 && (
-        <section>
-          <h2>Experience</h2>
-          <ul className="roles roles--timeline">
-            {roles.map((r, i) => (
-              <li key={i} data-at={r.at} data-now={/now/i.test(r.when) || undefined}>
-                <div className="row">
-                  <h3>{r.at ? <button type="button">{r.company}</button> : r.company}</h3>
-                  <span className="muted">{r.when}</span>
-                </div>
-                <p className="role__title">{r.title}</p>
-                {r.body && <p className="role__body">{r.body}</p>}
-                {r.tags?.length > 0 && (
-                  <ul className="tags">
-                    {r.tags.map((t) => <li key={t}>{t}</li>)}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {education?.length > 0 && (
-        <section id="education">
-          <h2>Education</h2>
-          <ul className="roles">
-            {education.map((e) => (
-              <li key={e.school} data-at={e.at}>
-                <div className="row">
-                  <h3>{e.at ? <button type="button">{e.school}</button> : e.school}</h3>
-                  {e.when && <span className="muted">{e.when}</span>}
-                </div>
-                <p className="muted">{e.degree}</p>
-              </li>
-            ))}
-          </ul>
+      {(roles.length > 0 || education?.length > 0) && (
+        <section id="experience">
+          <h2 className="sr-only">Experience and education</h2>
+          <Slicer label="Experience and education" labels={["Experience", "Education"]}>
+              <ul className="roles roles--timeline">
+                {roles.map((r, i) => (
+                  <li key={i} data-at={r.at} data-now={/now/i.test(r.when) || undefined}>
+                    <div className="row">
+                      <h3>{r.at ? <button type="button">{r.company}</button> : r.company}</h3>
+                      <span className="muted">{r.when}</span>
+                    </div>
+                    <p className="role__title">{r.title}</p>
+                    {r.body && <p className="role__body">{r.body}</p>}
+                    {r.tags?.length > 0 && (
+                      <ul className="tags">
+                        {r.tags.map((t) => <li key={t}>{t}</li>)}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <ul className="roles">
+                {education.map((e) => (
+                  <li key={e.school} data-at={e.at}>
+                    <div className="row">
+                      <h3>{e.at ? <button type="button">{e.school}</button> : e.school}</h3>
+                      {e.when && <span className="muted">{e.when}</span>}
+                    </div>
+                    <p className="muted">{e.degree}</p>
+                  </li>
+                ))}
+              </ul>
+          </Slicer>
         </section>
       )}
 
