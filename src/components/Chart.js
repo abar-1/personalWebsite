@@ -112,6 +112,9 @@ export default function Chart({ chart, home }) {
   // Only a visitor's own action animates the camera. Loading and resizing do not.
   const [animate, setAnimate] = useState(false);
   const [mode, setMode] = useState("travel");
+  // The map stays closed until a visitor asks for it, or clicks something that lives on it.
+  const [open, setOpen] = useState(false);
+  const opener = useRef(null);
   // A camera the visitor set by zooming or dragging. Null follows the picked item.
   const [view, setView] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -216,13 +219,30 @@ export default function Chart({ chart, home }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [pick]);
 
-  // Go wherever the visitor clicks.
+  // The page lays itself out around the map only while it is open.
+  useEffect(() => {
+    root.current.parentElement.dataset.map = open ? "open" : "closed";
+  }, [open]);
+
+  const show = () => {
+    setOpen(true);
+    requestAnimationFrame(() => root.current.querySelector(".chart__close")?.focus({ preventScroll: true }));
+  };
+  const hide = () => {
+    setOpen(false);
+    setPick(null);
+    setView(null);
+    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
+  };
+
+  // Go wherever the visitor clicks, opening the map first if it is closed.
   useEffect(() => {
     const page = root.current.parentElement;
     const onClick = (e) => {
       const at = e.target.closest?.("[data-at]")?.dataset.at;
       if (!at) return;
       if (e.target.closest("a.place")) e.preventDefault();
+      setOpen(true);
       go(at);
     };
     page.addEventListener("click", onClick);
@@ -397,7 +417,14 @@ export default function Chart({ chart, home }) {
   const on = (kind, id) => pick?.kind === kind && pick.id === id;
 
   return (
-    <aside ref={root} id="chart" className="chart" data-mode={mode} data-near={near} data-ready={box.ready} data-animate={animate} aria-label="Chart of places and flights">
+    <>
+    <button ref={opener} type="button" className="map-toggle" hidden={open} aria-controls="chart" aria-expanded={open} onClick={show}>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      </svg>
+      Open the map
+    </button>
+    <aside ref={root} id="chart" className="chart" data-mode={mode} data-near={near} data-ready={box.ready} aria-label="Map of my travel and flights">
       <svg onClick={onChartClick} onPointerDown={onChartDown} onPointerMove={onChartMove} onPointerUp={onChartUp} onPointerCancel={onChartUp} onPointerLeave={() => setHover(null)} style={{ cursor: dragging ? "grabbing" : hover ? "pointer" : undefined }}>
         <g className="camera" style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})` }}>
           {chart.world && SWAY.map((k) => <path key={k} className="chart__world" d={chart.world} transform={k ? `translate(${k * globe.w} 0)` : undefined} />)}
@@ -522,6 +549,11 @@ export default function Chart({ chart, home }) {
         <button type="button" aria-label="Zoom out" disabled={camera.s <= minZoom} onClick={() => zoom(1 / 1.6)}>&minus;</button>
       </div>}
       <p className="chart__note">Not for navigation</p>
+      <button type="button" className="chart__close" aria-label="Close the map" title="Close the map" onClick={hide}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
 
       {route && (
         <Card key={route.id} title={route.title} line={route.path.join(" – ")} item={route} onClose={() => overview("flights")} />
@@ -533,5 +565,6 @@ export default function Chart({ chart, home }) {
         <Card key={spot.id} title={spot.name} line={spot.id} item={spot} routes={routes.filter((r) => r.path.includes(spot.id))} onRoute={go} onClose={() => overview("flights")} />
       )}
     </aside>
+    </>
   );
 }

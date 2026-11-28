@@ -1,9 +1,11 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Chart from "./Chart";
 import Gallery from "./Gallery";
 import Icon from "./Icons";
 import Music from "./Music";
 import CopyEmail from "./CopyEmail";
+import ProjectCards from "./ProjectCards";
 import { albums, buildChart } from "@/lib/chart";
 import avatar from "@/app/assets/avatar.jpg";
 
@@ -17,7 +19,7 @@ export default function Portfolio({ data }) {
   const others = chart.routes.filter((r) => !shown.some((a) => a.id === r.id));
 
   return (
-    <main className="page">
+    <main className="page" data-map="closed">
       <Chart chart={chart} home={homeBase} />
       <div className="content">
       <header className="top">
@@ -100,6 +102,21 @@ export default function Portfolio({ data }) {
       {projects.length > 0 && (
         <section>
           <h2>Projects</h2>
+          {/* Cards to swipe through while the map is closed; a compact list beside the open map. */}
+          <ProjectCards>
+            {projects.map((p) => (
+              <Fragment key={p.title}>
+                <div>
+                  <h3>{p.title}</h3>
+                  {p.line && <p className="muted">{p.line}</p>}
+                </div>
+                {p.pictures?.length > 0 && <Gallery photos={p.pictures} title={p.title} variant="carousel" />}
+                <p>{p.body}</p>
+                {p.stack && <p className="muted pcard__stack">{p.stack}</p>}
+                {p.href && <a className="link" href={p.href} {...external}>See the code</a>}
+              </Fragment>
+            ))}
+          </ProjectCards>
           <div className="projects">
             {projects.map((p) => (
               <details key={p.title}>
